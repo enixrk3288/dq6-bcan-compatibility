@@ -1,0 +1,21 @@
+# 不得提交任何 ROM、BIOS、存檔或語言包
+*.[sS][fF][cC]
+*.[sS][mM][cC]
+*.[fF][iI][gG]
+*.[sS][wW][cC]
+*.[rR][oO][mM]
+*.[bB][iI][nN]
+*.[sS][rR][mM]
+*.[sS][aA][vV]
+*.bcan
+*.zip
+*.7z
+*.rar
+*.ips
+*.bps
+*.xdelta
+roms/
+bios/
+language-packs/
+__pycache__/
+*.pyc
