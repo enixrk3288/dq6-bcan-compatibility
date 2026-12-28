@@ -19,3 +19,5 @@ bios/
 language-packs/
 __pycache__/
 *.pyc
+/target/
+/dist/

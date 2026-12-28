@@ -1,0 +1,51 @@
+name: Rust GUI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --all-targets
+      - run: cargo build --locked --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dq6-bcan-gui-windows-x64
+          path: target/release/dq6-bcan-gui.exe
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dq6-bcan-gui-windows-x64
+          path: dist
+      - name: Package and publish version if new
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $tag = "v$version"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          Copy-Item README.md dist
+          Copy-Item RELEASE-NOTES.md dist
+          $archive = "dq6-bcan-gui-$tag-windows-x64.zip"
+          Compress-Archive -Path dist/* -DestinationPath $archive
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
+          "$hash  $archive" | Set-Content SHA256SUMS.txt -Encoding ascii
+          gh release create $tag $archive SHA256SUMS.txt --target $env:GITHUB_SHA --title "Rust GUI $tag" --notes-file RELEASE-NOTES.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

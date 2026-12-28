@@ -41,6 +41,33 @@ BCAN 語言包清單中的 DQ6 日版 ROM 識別碼為 `190293fe…`，而無 Co
 
 ## 使用方法
 
+### Windows 圖形介面（Rust）
+
+從 [Releases](https://github.com/enixrk3288/dq6-bcan-compatibility/releases/latest) 下載 Windows x64 壓縮檔，解壓縮後執行 `dq6-bcan-gui.exe`，不需安裝 Python 或 Rust。
+
+1. 保持預設「DQ6 驗證模式」，選擇來源 ROM，或將檔案拖入視窗。
+2. 確認輸出位置；預設在來源旁建立 `[BCAN].smc`，也可另選位置。
+3. 按「驗證並轉換」。成功後顯示輸出容量與完整 SHA-256。
+
+「通用加標頭模式」可對其他檔案附加**相同的固定 512 Bytes 標頭**，不限制 DQ6 雜湊；需先勾選相容性提示。這不是適用所有 ROM 的標準標頭產生器，不會依容量、平台或備份裝置調整內容，也不代表其他遊戲可以使用 BCAN 翻譯。輸出 SHA-256 在通用模式僅供紀錄，沒有預設的正確目標值。
+
+兩種模式皆不覆蓋既有檔案；GUI 以同目錄暫存檔完整寫入後才建立目標檔。來源上限 256 MiB，空檔案及已有相同標頭的檔案會被拒絕。通用模式也拒絕大小除以 1024 餘 512 的疑似已有標頭檔案；這是保守的啟發式判斷，無法偵測所有其他標頭，也可能拒絕特殊大小的無標頭檔案。
+
+Windows 版本使用系統微軟正黑體顯示繁體中文，未重新散布該字型。執行檔未經數位簽章。專案不包含任何 ROM 或語言包。
+
+#### 從原始碼編譯
+
+安裝穩定版 Rust（Windows 另需 Visual Studio C++ Build Tools 與 Windows SDK），於專案目錄執行：
+
+```bash
+cargo test --locked --all-targets
+cargo build --locked --release
+```
+
+輸出位於 `target/release/dq6-bcan-gui.exe`。目前發布與 CI 驗證平台為 Windows x64。GUI 由 eframe/egui 與 rfd 建立，轉換核心位於 `src/lib.rs`；測試不使用遊戲 ROM，涵蓋內容保留、錯誤來源、重複標頭與既有檔案保護。DQ6 實際 ROM 的研究驗證範圍仍以下文為準。
+
+### Python 命令列
+
 1. 自行準備合法取得、符合上述雜湊的 No-Intro 日版 ROM。
 2. 下載本專案的 [dq6_bcan.py](dq6_bcan.py)；需安裝 Python 3.8 以上版本，不需要額外套件。
 3. 在命令列執行：

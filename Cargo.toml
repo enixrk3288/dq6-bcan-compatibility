@@ -1,0 +1,15 @@
+[package]
+name = "dq6-bcan-gui"
+version = "1.0.0"
+edition = "2024"
+description = "DQ6 BCAN compatibility and generic copier-header GUI"
+
+[dependencies]
+eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+rfd = "0.15"
+sha2 = "0.10"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
